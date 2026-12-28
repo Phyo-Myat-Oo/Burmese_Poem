@@ -1,0 +1,27 @@
+# Python & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Conda & virtual environments
+.conda/
+.venv/
+venv/
+env/
+
+# Jupyter & Anaconda metadata
+.ipynb_checkpoints/
+anaconda_projects/
+
+# Local GUI editor state
+poem_editor_settings.json
+
+# Credentials & env
+.env
+.env.*
+credentials.json
+token.json
+
+# OS
+.DS_Store
+Thumbs.db
