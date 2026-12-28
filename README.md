@@ -1,110 +1,101 @@
-# Burmese Poem Classification Project
+# Burmese Poem Classification & Structural Analysis
 
-This project implements a deep learning-based classification system for Burmese poems, capable of distinguishing between modern poems, traditional poems, and traditional songs. For traditional poems, it also analyzes their structural characteristics like rhyme schemes, line numbers, and stanzas.
+An end-to-end **Myanmar NLP & Deep Learning** pipeline that extracts Burmese poetry from scanned books using OCR and Gemini structured JSON extraction, supports manual curation via a custom PyQt5 editor, classifies poems into 3 literary forms with deep learning, and analyzes traditional rhyme chains using rule-based Myanmar syllable phonology.
 
-## Project Overview
+## Key Results
 
-The project uses a combination of OCR, AI-assisted extraction (using Gemini), manual editing tools, and deep learning models to process and classify Burmese poems.
+Evaluated on **1,148 curated poems** across **185 authors** (`918` train / `230` test; `870` Gemini-extracted JSON + `278` Excel records).
 
-### Classification Pipeline
+**Class distribution:** `ခေတ်ပေါ်ကဗျာ` (Modern Poem): **520** · `လင်္ကာ` (Traditional Verse): **406** · `သီချင်း` (Song): **222**
 
-1. **Data Extraction (OCR)**
-   - Extract raw text from Burmese poem books using OCR technology (https://github.com/PhilixTheExplorer/ocr_text_extractor)
-   - Source poems are stored in the `PoemSource` directory
+### Character-Level Tokenization (`vocab=108`, `max_len=500`)
 
-2. **Poem Extraction with Gemini**
-   - Process the OCR output using Gemini to accurately identify and extract poems
-   - Results are stored in JSON format in `PoemJsonFiles`
+| Model | Accuracy | Loss | Parameters | Train Time | Inference Time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Transformer** | **0.7435** | 0.6650 | 171,267 | 166.8 s | 0.92 s |
+| CNN | 0.7348 | **0.5979** | 57,315 | **13.6 s** | **0.13 s** |
+| LSTM | 0.6304 | 0.7980 | 137,603 | 296.3 s | 0.63 s |
 
-3. **Manual Editing**
-   - Use the custom `poem_editor.py` tool for manual verification and correction
-   - Edited poems are saved in `Poem_Editor/EditedPoems`
+### Syllable-Level Tokenization
 
-4. **Model Training**
-   - Train deep learning models to classify poems into three categories:
-     - Modern poems
-     - Traditional poems
-     - Traditional songs
-     
-   - Two approaches implemented:
-     - Character-based tokenization (`burmese_poem_classifier_dl_Char_tokenizer.ipynb`)
-     - Syllable-based tokenization (`burmese_poem_classifier_dl_with_Syllable_tokenizer.ipynb`)
+| Model | Accuracy | Loss | Parameters | Train Time | Inference Time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Transformer** | **0.8217** | 0.5971 | 517,763 | 166.4 s | 0.89 s |
+| CNN | 0.8000 | **0.5276** | 403,811 | **10.5 s** | **0.13 s** |
+| LSTM | 0.6783 | 0.6696 | 484,099 | 190.9 s | 0.75 s |
 
-5. **Traditional Poem Analysis**
-   For poems classified as traditional:
-   - Extract rhyme schemes
-   - Count line numbers
-   - Analyze stanza structure
-   - Compare against rule-based library for verification
+> **Key takeaway:** Switching from character-level to **Myanmar syllable-level tokenization** boosted Transformer accuracy by **+7.82 percentage points** (`74.35% → 82.17%`) and CNN accuracy by **+6.52 pp** (`73.48% → 80.00%`).
 
-## Project Structure
+## Pipeline Architecture
 
-```
-poems/
-├── Poem_Editor/                  # Manual poem editing tool
-│   ├── EditedPoems/             # Storage for manually verified poems
-│   ├── poem_editor.py           # Editor implementation
-│   └── poem_editor_settings.json # Editor configuration
-├── PoemJsonFiles/               # Extracted and processed poems in JSON format
-├── PoemSource/                  # Original source poems
-├── Rule_based/                  # Rule-based analysis notebooks
-│   ├── Custom_tokenization_for_Poem.ipynb
-│   ├── RhymeChainExtraction.ipynb
-│   └── ThanBouk.ipynb
-├── burmese_poem_classifier_dl_Char_tokenizer.ipynb    # Character-based model
-└── burmese_poem_classifier_dl_with_Syllable_tokenizer.ipynb  # Syllable-based model
+```mermaid
+flowchart LR
+    PDF["Scanned Burmese
+Poetry Books"] --> OCR["1. OCR Extraction
+(1.OCR/ocr_text_extractor)"]
+    OCR --> LLM["2. Gemini Post-Processing
+(Gemini Prompt/GEMINIPrompt.md)"]
+    LLM --> JSON["Structured JSON
+(RawPoemJsonFromGemini/)"]
+    JSON --> ED["3. Manual Curation
+(PyQt5 Poem Editor)"]
+    ED --> DL["4. DL Classification
+(Char vs. Syllable:
+LSTM / CNN / Transformer)"]
+    DL --> RB["5. Rule-Based Analysis
+(Rhyme Chains & Than Bauk)"]
 ```
 
-## Setup and Installation
+## Repository Structure
 
-1. **Environment Setup**
+```text
+Burmese_Poem/
+├── 1.OCR/ocr_text_extractor/            # Vendored OCR tool (based on PhilixTheExplorer/lexo)
+├── Gemini Prompt/GEMINIPrompt.md        # Master prompt for OCR cleaning & JSON extraction
+├── RawPoemJsonFromGemini/               # 19 Gemini-extracted Burmese poetry book JSON files
+├── 3. Manual Poem_Editor/
+│   └── poem_editor.py                   # PyQt5 + PyMuPDF side-by-side manual verification GUI
+├── 4. PoemSource/                       # Source Excel dataset & reference JSON
+├── 6. Rule_based/
+│   ├── rhyme_chain_extractor.py         # Myanmar rime normalization & rhyme-scheme extractor
+│   ├── RhymeChainExtraction.ipynb       # Rhyme-chain experiments
+│   ├── ThanBouk.ipynb                   # Than Bauk (သံပေါက်) rule checker
+│   └── Custom_tokenization_for_Poem.ipynb
+├── burmese_poem_classifier_dl_Char_tokenizer.ipynb
+├── burmese_poem_classifier_dl_with_Syllable_tokenizer.ipynb
+├── Pipfile / Pipfile.lock
+└── README.md
+```
+
+## Setup & Usage
+
+```bash
+git clone https://github.com/Phyo-Myat-Oo/Burmese_Poem.git
+cd Burmese_Poem
+
+pipenv install
+pipenv shell
+```
+
+1. **Manual curation GUI:**
    ```bash
-   # Using pipenv
-   pipenv install
-   pipenv shell
+   python "3. Manual Poem_Editor/poem_editor.py"
    ```
+2. **Train & compare classifiers:**
+   Open `burmese_poem_classifier_dl_Char_tokenizer.ipynb` or `burmese_poem_classifier_dl_with_Syllable_tokenizer.ipynb` in Jupyter.
+3. **Rule-based rhyme & prosody analysis:**
+   See `6. Rule_based/rhyme_chain_extractor.py`, `RhymeChainExtraction.ipynb`, and `ThanBouk.ipynb`.
 
-2. **Dependencies**
-   The project uses Pipenv for dependency management. Key dependencies are listed in `Pipfile`.
+> **Note:** The vendored OCR utility (`1.OCR/ocr_text_extractor`) uses Google Cloud Vision OAuth and expects local `credentials.json` / `token.json` files (ignored by `.gitignore`).
 
-## Usage
+## Design Trade-offs & Next Steps
 
-1. **Poem Editor**
-   ```bash
-   python Poem_Editor/poem_editor.py
-   ```
+- **Syllable vs. character tokenization:** Myanmar abugida script combines consonants, medials, and diacritics into syllables. Syllable-level units capture phonetic and rhyme boundaries far better than raw Unicode code points.
+- **Data consolidation:** Move reusable preprocessing, tokenization, and training functions from the notebooks into a `src/` package with `pytest` tests for `rhyme_chain_extractor.py`.
+- **Evaluation depth:** Add stratified author-level splits (to ensure zero author overlap between train and test), macro-F1 scores, and per-class confusion matrices.
+- **Cleanup note:** Remove the older duplicate `Rule_based/` folder once verified against `6. Rule_based/`.
 
-2. **Model Training**
-   - Open and run either of the classifier notebooks:
-     - `burmese_poem_classifier_dl_Char_tokenizer.ipynb`
-     - `burmese_poem_classifier_dl_with_Syllable_tokenizer.ipynb`
+## Credits & Contact
 
-3. **Rule-based Analysis**
-   - Notebooks in the `Rule_based` directory provide tools for analyzing traditional poem structures
-
-## Data
-
-The project includes various Burmese poem collections in JSON format, stored in `PoemJsonFiles/`. These include:
-- Modern poetry collections
-- Traditional poetry collections
-- Folk songs and traditional songs
-- Children's poems
-- Love poems
-- Various themed collections
-
-## Contributing
-
-Feel free to contribute to this project by:
-1. Adding more poem collections
-2. Improving the classification models
-3. Enhancing the rule-based analysis
-4. Optimizing the poem editor
-
-## License
-
-[Add your chosen license here]
-
-## Contact
-
-[phyomyatoo.myanmar.1999@gmail.com]
-
+- OCR extraction utility adapted from [ocr_text_extractor / lexo](https://github.com/PhilixTheExplorer/lexo) (MIT License).
+- **Author:** Phyo Myat Oo — [LinkedIn](https://www.linkedin.com/in/phyo-myat-oo-8aa753317/) · `phyomyatoo.work.1999@gmail.com`
