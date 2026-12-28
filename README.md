@@ -98,4 +98,4 @@ pipenv shell
 ## Credits & Contact
 
 - OCR extraction utility adapted from [ocr_text_extractor / lexo](https://github.com/PhilixTheExplorer/lexo) (MIT License).
-- **Author:** Phyo Myat Oo — [LinkedIn](https://www.linkedin.com/in/phyo-myat-oo-8aa753317/) · `phyomyatoo.work.1999@gmail.com`
+- **Author:** Phyo Myat Oo — [LinkedIn](https://www.linkedin.com/in/phyo-myat-oo/) · `phyomyatoo.work.1999@gmail.com`
